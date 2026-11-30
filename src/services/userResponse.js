@@ -15,7 +15,7 @@ export const extractUsers = (payload) => {
 
   if (typeof payload === 'string' && /<(?:!doctype\s+html|html)\b/i.test(payload.trimStart())) {
     throw new Error(
-      'The users API returned HTML instead of JSON. Set VITE_API_URL to your deployed backend URL in Netlify, then redeploy the frontend.'
+      'The users API returned HTML instead of JSON. Check the Netlify API proxy and confirm the Render backend is deployed.'
     );
   }
 

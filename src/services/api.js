@@ -3,17 +3,10 @@ import axios from 'axios';
 import { extractUsers } from './userResponse';
 
 // Axios instance with base URL from Vite env
-const apiBaseUrl = import.meta.env.VITE_API_URL?.trim();
+const apiBaseUrl = import.meta.env.PROD ? '' : import.meta.env.VITE_API_URL?.trim();
 const api = axios.create({
   baseURL: apiBaseUrl,
   // credentials not needed for now
-});
-
-api.interceptors.request.use((config) => {
-  if (import.meta.env.PROD && !apiBaseUrl) {
-    throw new Error('VITE_API_URL is not configured. Set it to your deployed backend URL in Netlify and redeploy.');
-  }
-  return config;
 });
 
 // Interceptor for catching errors (optional)

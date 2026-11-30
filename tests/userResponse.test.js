@@ -22,7 +22,7 @@ test('accepts an empty user array', () => {
 test('reports an HTML response as a frontend API configuration error', () => {
   assert.throws(
     () => extractUsers('<!doctype html><html><body>Netlify</body></html>'),
-    /VITE_API_URL/
+    /Netlify API proxy/
   );
 });
 
