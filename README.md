@@ -73,7 +73,7 @@ User_management_system/
 Install the following before running the project:
 
 - Node.js and npm
-- MongoDB running locally, or a MongoDB Atlas connection string
+- A MongoDB Atlas cluster and connection string
 - Git
 
 ## Installation and Setup
@@ -92,16 +92,16 @@ cd backend
 npm install
 ```
 
-Create a `.env` file inside the `backend` directory:
+Create `backend/.env` from `backend/.env.example` and set your Atlas connection string:
 
 ```env
 PORT=5000
-MONGODB_URI=mongodb://127.0.0.1:27017/user_management
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster-url>/user_management?retryWrites=true&w=majority
 CLIENT_URL=http://localhost:5173
 NODE_ENV=development
 ```
 
-For MongoDB Atlas, replace the local `MONGODB_URI` with your Atlas connection string. Do not commit `.env` or expose database credentials.
+Replace the placeholders with the connection details from Atlas. Ensure the Atlas database user has access to `user_management`, and allow your development IP address under **Network Access**. Never commit `.env` or expose database credentials.
 
 Start the backend:
 
@@ -115,7 +115,25 @@ The API server runs at:
 http://localhost:5000
 ```
 
-The backend package currently defines `npm run dev` as `node server.js`.
+The backend connects to MongoDB before it starts accepting requests.
+
+### Deploy to Render
+
+1. In MongoDB Atlas, create a dedicated database user with access only to the application database, configure **Network Access** for Render, and copy the cluster connection string. If your Render plan has no fixed outbound IPs, allowing `0.0.0.0/0` may be necessary; it allows connections from any IP, so use a strong password and least-privilege database user. Do not commit the URI.
+2. In Render, create a **Web Service** for this repository with **Root Directory** `backend`, **Build Command** `npm install`, and **Start Command** `npm start`.
+3. Add these backend environment variables in Render:
+
+   | Key | Value |
+   |---|---|
+   | `MONGODB_URI` | Your Atlas connection string, with a database name such as `user_management` |
+   | `NODE_ENV` | `production` |
+   | `CLIENT_URL` | Your deployed frontend origin (for example, `https://your-app.onrender.com`) |
+
+   Render provides `PORT`; do not set it unless required.
+4. If deploying the frontend as a Render **Static Site**, use the repository root, build command `npm install && npm run build`, and publish directory `dist`. Set `VITE_API_URL` to the backend service URL (for example, `https://your-api.onrender.com`). Add a rewrite from `/*` to `/index.html` with status `200` for client-side routes.
+5. If the frontend is hosted on Netlify, set `VITE_API_URL` in **Site configuration → Environment variables** to the deployed backend URL (for example, `https://your-api.onrender.com`). Redeploy the frontend after setting it; Vite embeds this value during the build.
+
+The backend uses `MONGODB_URI` in both local and Render deployments. Keep the Atlas URI in Render's environment settings, not in source code or a committed environment file.
 
 ### 3. Configure the frontend
 
@@ -316,8 +334,8 @@ Check the JSON response body in browser Developer Tools → Network → `POST /a
 
 ### MongoDB connection fails
 
-- Confirm the local MongoDB service is running, or verify the Atlas URI.
-- Confirm `MONGODB_URI` is set correctly in `backend/.env`.
+- Confirm `MONGODB_URI` is set correctly in `backend/.env` locally or in the Render backend service environment.
+- Confirm the Atlas database user and password are correct, and Atlas **Network Access** permits the connecting host.
 - Check the backend terminal for the connection error.
 
 ### Port already in use
