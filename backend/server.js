@@ -18,10 +18,10 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // CORS configuration
-const allowedOrigins = (
-  process.env.CLIENT_URL || "http://localhost:5173,http://localhost:5174"
-)
-  .split(",")
+const allowedOrigins = [
+  "https://usermanagementsystemn.netlify.app",
+  ...(process.env.CLIENT_URL || "http://localhost:5173,http://localhost:5174").split(","),
+]
   .map((origin) => origin.trim())
   .filter(Boolean);
 

@@ -127,7 +127,7 @@ The backend connects to MongoDB before it starts accepting requests.
    |---|---|
    | `MONGODB_URI` | Your Atlas connection string, with a database name such as `user_management` |
    | `NODE_ENV` | `production` |
-   | `CLIENT_URL` | Your deployed frontend origin (for example, `https://your-app.onrender.com`) |
+   | `CLIENT_URL` | `https://usermanagementsystemn.netlify.app` |
 
    Render provides `PORT`; do not set it unless required.
 4. If deploying the frontend as a Render **Static Site**, use the repository root, build command `npm install && npm run build`, and publish directory `dist`. Set `VITE_API_URL` to the backend service URL (for example, `https://your-api.onrender.com`). Add a rewrite from `/*` to `/index.html` with status `200` for client-side routes.
