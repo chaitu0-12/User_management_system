@@ -7,7 +7,7 @@ import {
   User, Mail, Lock, Phone, Calendar, Globe, MapPin,
   Heart, Image, FileCheck, AlertCircle, CheckCircle2, Upload, RotateCcw, Eye, EyeOff,
 } from 'lucide-react';
-import { createUser, getUser, updateUser } from '../services/api';
+import { createUser, getAssetUrl, getUser, updateUser } from '../services/api';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 const HOBBIES = ['Reading', 'Traveling', 'Gaming', 'Cooking', 'Sports', 'Music', 'Photography', 'Gardening'];
@@ -101,7 +101,7 @@ const Register = () => {
         if (data.dob) setValue('dob', new Date(data.dob).toISOString().split('T')[0]);
         setValue('terms', true);
         if (data.profilePicture)
-          setImagePreview(`${import.meta.env.VITE_API_URL}${data.profilePicture}`);
+          setImagePreview(getAssetUrl(data.profilePicture));
       } catch {
         setServerError('Failed to load user data.');
       }

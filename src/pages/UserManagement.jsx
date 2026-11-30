@@ -4,7 +4,7 @@ import {
   Search, Eye, Edit2, Trash2, CheckCircle2, XCircle,
   UserPlus, Filter, RefreshCw, Users, ChevronRight,
 } from 'lucide-react';
-import { getUsers, deleteUser, toggleUserStatus } from '../services/api';
+import { getUsers, deleteUser, getAssetUrl, toggleUserStatus } from '../services/api';
 import Modal from '../components/Modal';
 import { useNavigate } from 'react-router-dom';
 
@@ -199,7 +199,7 @@ const UserManagement = () => {
             <div className="flex items-center gap-4">
               <img
                 src={viewUser.profilePicture
-                  ? `${import.meta.env.VITE_API_URL}${viewUser.profilePicture}`
+                  ? getAssetUrl(viewUser.profilePicture)
                   : `${AVATAR_API}${encodeURIComponent(viewUser.fullName)}`}
                 alt={viewUser.fullName}
                 className="w-16 h-16 rounded-2xl object-cover border border-slate-200"
@@ -285,7 +285,7 @@ const UserRow = ({ user, onView, onEdit, onDelete, onToggle }) => {
         <div className="flex items-center gap-3">
           <img
             src={user.profilePicture
-              ? `${import.meta.env.VITE_API_URL}${user.profilePicture}`
+              ? getAssetUrl(user.profilePicture)
               : `${AVATAR_API}${encodeURIComponent(user.fullName)}`}
             alt={user.fullName}
             className="w-9 h-9 rounded-xl object-cover border border-slate-200 flex-shrink-0"

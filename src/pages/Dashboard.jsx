@@ -1,7 +1,7 @@
 // src/pages/Dashboard.jsx
 import React, { useEffect, useState } from 'react';
 import { Users, UserCheck, UserX, UserPlus, TrendingUp, ArrowUpRight } from 'lucide-react';
-import { getUsers } from '../services/api';
+import { getUsers, getAssetUrl } from '../services/api';
 import { NavLink } from 'react-router-dom';
 
 const StatCard = ({ label, value, icon: Icon, color, change }) => {
@@ -109,7 +109,7 @@ const Dashboard = () => {
               <div key={u._id} className="flex items-center gap-4 px-5 py-3">
                 {u.profilePicture ? (
                   <img
-                    src={`${import.meta.env.VITE_API_URL}${u.profilePicture}`}
+                    src={getAssetUrl(u.profilePicture)}
                     alt={u.fullName}
                     className="w-9 h-9 rounded-full object-cover border border-slate-200"
                   />

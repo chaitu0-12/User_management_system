@@ -131,7 +131,7 @@ The backend connects to MongoDB before it starts accepting requests.
 
    Render provides `PORT`; do not set it unless required.
 4. If deploying the frontend as a Render **Static Site**, use the repository root, build command `npm install && npm run build`, and publish directory `dist`. Set `VITE_API_URL` to the backend service URL (for example, `https://your-api.onrender.com`). Add a rewrite from `/*` to `/index.html` with status `200` for client-side routes.
-5. If the frontend is hosted on Netlify, the production build sends API requests through the `/api/*` proxy in `public/_redirects`, avoiding browser CORS. Keep `VITE_API_URL` set to the backend URL for uploaded profile image links, then redeploy the site after changing it.
+5. If the frontend is hosted on Netlify, the production build sends API and upload requests through the `/api/*` and `/uploads/*` proxies in `netlify.toml` / `public/_redirects`, avoiding browser CORS. Point those proxies at the live Render backend (`https://user-management-system-os8w.onrender.com`), then redeploy the site after changing it.
 
 The backend uses `MONGODB_URI` in both local and Render deployments. Keep the Atlas URI in Render's environment settings, not in source code or a committed environment file.
 
