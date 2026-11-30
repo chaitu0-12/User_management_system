@@ -3,7 +3,7 @@
 A professional, responsive admin dashboard built with **React**, **Vite**, **JavaScript**, and **Tailwind CSS**.
 
 ## Folder Structure
-```
+```  
 User Registration Management System/
 ├─ public/                # static assets (favicon, etc.)
 ├─ src/
