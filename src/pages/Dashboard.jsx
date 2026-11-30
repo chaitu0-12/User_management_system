@@ -33,17 +33,23 @@ const Dashboard = () => {
   const [stats, setStats] = useState({ total: 0, active: 0, inactive: 0 });
   const [recentUsers, setRecentUsers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
     (async () => {
       try {
         const { data } = await getUsers({});
-        const active = data.filter((u) => u.status === 'Active').length;
-        setStats({ total: data.length, active, inactive: data.length - active });
-        setRecentUsers(data.slice(-5).reverse());
-      } catch {
-        // If backend not running, show zeros
+        if (!Array.isArray(data)) {
+          throw new Error('Unexpected users API response. Expected a user array.');
+        }
+        const users = data;
+        const active = users.filter((u) => u.status === 'Active').length;
+        setStats({ total: users.length, active, inactive: users.length - active });
+        setRecentUsers(users.slice(-5).reverse());
+      } catch (err) {
         setStats({ total: 0, active: 0, inactive: 0 });
+        setRecentUsers([]);
+        setLoadError(err.message || 'Failed to load users. Check the backend service and VITE_API_URL configuration.');
       } finally {
         setLoading(false);
       }
@@ -86,6 +92,10 @@ const Dashboard = () => {
         </div>
         {loading ? (
           <div className="p-8 text-center text-slate-400 text-sm">Loading...</div>
+        ) : loadError ? (
+          <div className="p-8 text-center text-red-600 text-sm" role="alert">
+            {loadError}
+          </div>
         ) : recentUsers.length === 0 ? (
           <div className="p-8 text-center text-slate-400 text-sm">
             No users yet.{' '}

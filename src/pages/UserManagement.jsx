@@ -9,6 +9,7 @@ import Modal from '../components/Modal';
 import { useNavigate } from 'react-router-dom';
 
 const AVATAR_API = 'https://ui-avatars.com/api/?background=e0e7ff&color=4f46e5&bold=true&size=64&name=';
+const EMPTY_USERS = [];
 
 const UserManagement = () => {
   const navigate = useNavigate();
@@ -20,6 +21,7 @@ const UserManagement = () => {
   const [viewUser, setViewUser] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const safeUsers = Array.isArray(users) ? users : EMPTY_USERS;
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -29,9 +31,14 @@ const UserManagement = () => {
         search: search.trim() || undefined,
         status: statusFilter !== 'All' ? statusFilter : undefined,
       });
-      setUsers(data);
+      setUsers(Array.isArray(data) ? data : []);
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to load users. Is the backend running?');
+      setUsers([]);
+      setError(
+        err.response?.data?.message ||
+        err.message ||
+        'Failed to load users. Check the backend service and VITE_API_URL configuration.'
+      );
     } finally {
       setLoading(false);
     }
@@ -66,10 +73,10 @@ const UserManagement = () => {
   };
 
   const stats = useMemo(() => ({
-    total: users.length,
-    active: users.filter((u) => u.status === 'Active').length,
-    inactive: users.filter((u) => u.status === 'Inactive').length,
-  }), [users]);
+    total: safeUsers.length,
+    active: safeUsers.filter((u) => u.status === 'Active').length,
+    inactive: safeUsers.filter((u) => u.status === 'Inactive').length,
+  }), [safeUsers]);
 
   return (
     <div className="space-y-5 w-full">
@@ -159,7 +166,7 @@ const UserManagement = () => {
                 <tr>
                   <td colSpan={9} className="text-center py-14 text-red-500 text-sm">{error}</td>
                 </tr>
-              ) : users.length === 0 ? (
+              ) : safeUsers.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="text-center py-14 text-slate-400 text-sm">
                     <div className="flex flex-col items-center gap-2">
@@ -172,15 +179,15 @@ const UserManagement = () => {
                   </td>
                 </tr>
               ) : (
-                users.map((user) => <UserRow key={user._id} user={user} onView={setViewUser} onEdit={() => navigate(`/register?edit=${user._id}`)} onDelete={setDeleteTarget} onToggle={handleToggle} />)
+                safeUsers.map((user) => <UserRow key={user._id} user={user} onView={setViewUser} onEdit={() => navigate(`/register?edit=${user._id}`)} onDelete={setDeleteTarget} onToggle={handleToggle} />)
               )}
             </tbody>
           </table>
         </div>
         {/* Footer */}
-        {!loading && users.length > 0 && (
+        {!loading && safeUsers.length > 0 && (
           <div className="px-5 py-3 border-t border-slate-100 text-xs text-slate-400">
-            Showing {users.length} user{users.length !== 1 ? 's' : ''}
+            Showing {safeUsers.length} user{safeUsers.length !== 1 ? 's' : ''}
           </div>
         )}
       </div>

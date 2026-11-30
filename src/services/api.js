@@ -1,10 +1,19 @@
 // src/services/api.js
 import axios from 'axios';
+import { extractUsers } from './userResponse';
 
 // Axios instance with base URL from Vite env
+const apiBaseUrl = import.meta.env.VITE_API_URL?.trim();
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: apiBaseUrl,
   // credentials not needed for now
+});
+
+api.interceptors.request.use((config) => {
+  if (import.meta.env.PROD && !apiBaseUrl) {
+    throw new Error('VITE_API_URL is not configured. Set it to your deployed backend URL in Netlify and redeploy.');
+  }
+  return config;
 });
 
 // Interceptor for catching errors (optional)
@@ -16,7 +25,10 @@ api.interceptors.response.use(
   }
 );
 
-export const getUsers = (params) => api.get('/api/users', { params }); // params: {search, status}
+export const getUsers = async (params) => {
+  const response = await api.get('/api/users', { params }); // params: {search, status}
+  return { ...response, data: extractUsers(response.data) };
+};
 export const getUser = (id) => api.get(`/api/users/${id}`);
 export const createUser = (formData) => api.post('/api/users', formData, {
   headers: { 'Content-Type': 'multipart/form-data' },
