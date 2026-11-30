@@ -47,6 +47,15 @@ app.use(express.urlencoded({ extended: true }));
 // Serve uploaded images
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
+// Backend health check
+app.get("/", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "User Management System Backend is running",
+    status: "OK",
+  });
+});
+
 // API routes
 app.use("/api/users", userRoutes);
 
